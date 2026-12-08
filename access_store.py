@@ -10,9 +10,10 @@ from pathlib import Path
 PACKAGES = {
     'book8': ('Учебник · уроки 1–8', 8, 0),
     'book16': ('Учебник · уроки 1–16', 16, 0),
+    'book20': ('Учебник · уроки 1–20', 20, 0),
     'hsk1': ('HSK 1', 3, 1),
     'hsk2': ('HSK 2', 3, 2),
-    'all': ('Все курсы', 16, 2),
+    'all': ('Все курсы', 20, 2),
 }
 
 class AccessStore:
@@ -113,7 +114,7 @@ class AccessStore:
                     grants.append(dict(package=row['package'], name=name, expires=row['expires']))
                     book, hsk = max(book, b), max(hsk, h)
         if admin:
-            book, hsk, blocked = 16, 2, False
+            book, hsk, blocked = 20, 2, False
         if blocked:
             book, hsk = 0, 0
         result = dict(book=book, hsk=hsk, blocked=blocked, grants=grants)
