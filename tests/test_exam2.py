@@ -26,6 +26,11 @@ class DecemberExamTests(unittest.TestCase):
         )
         self.assertEqual(sum(q["type"] in ("text","select") for q in exam["questions"]), 40)
         self.assertEqual(sum(q["type"] in ("manual","essay") for q in exam["questions"]), 26)
+        # Printed part A uses each item from the given word bank exactly once.
+        word_bank = {"律师","阅读","照片","练习","出租车","公园","中药","邮件","正在","教"}
+        first_fill = [q for q in exam["questions"] if q["section"] == "fill"][:10]
+        self.assertEqual({q["answer"] for q in first_fill}, word_bank)
+        self.assertEqual(next(q for q in first_fill if q["id"] == "fill-8")["answer"], "阅读")
         for q in exam["questions"]:
             self.assertTrue(q["prompt"] and q["answer"] and q["explain"])
             if q["type"] == "select":
