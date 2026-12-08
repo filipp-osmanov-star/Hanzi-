@@ -88,6 +88,9 @@ class AccessStore:
             raise ValueError('Unknown package')
         now = int(time.time()) if now is None else now
         with self.connection() as db:
+            # Atomically check and create requests: two near-simultaneous taps
+            # must not each report that they created a new pending request.
+            db.execute('BEGIN IMMEDIATE')
             user = db.execute('SELECT blocked FROM users WHERE id=?', (uid,)).fetchone()
             if not user or user['blocked']:
                 raise PermissionError('Account restricted')
