@@ -3148,7 +3148,9 @@ const beforeExamLessons=V.lessons;V.lessons=r=>{beforeExamLessons(r);r.insertAdj
         attempt.deadline=Number(a.deadline)||Number(a.created||Date.now())+120*60000;
         if(!attempt.finished&&Date.now()>=attempt.deadline)attempt.finished=true;
       }
-      screen=attempt.finished?"result":"question";
+      // On reopening, show an explicit Continue / Previous result action.
+      // The saved answers are retained but are not forced onto the screen.
+      screen="home";
     }catch(e){attempt=null}
   }
   function timeRemaining(){return Math.max(0,Math.ceil(((attempt?.deadline||0)-Date.now())/1000))}
