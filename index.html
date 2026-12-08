@@ -2927,6 +2927,138 @@ const beforeExamLessons=V.lessons;V.lessons=r=>{beforeExamLessons(r);r.insertAdj
  };
  const prev=V.lessons;V.lessons=function(r){prev(r);if(S.course!=="book")return;r.insertAdjacentHTML("afterbegin",'<div class="row"><button class="b main" id="lesson-studyplus">Слова и примеры 16–20</button><button class="b" id="lesson-prep">Экзамен 14–19</button></div>');r.querySelector("#lesson-studyplus").onclick=()=>{S.tab="studyplus";render();scrollTo(0,0)};r.querySelector("#lesson-prep").onclick=()=>{S.tab="prep";render();scrollTo(0,0)};};
 })();
+(function installLessonUX(){
+ const t=(ru,en)=>enMode()?en:ru;
+ const info=[
+  {n:16,count:36,title:"Учёба и свободное время",en:"Study and free time"},
+  {n:17,count:26,title:"Действия прямо сейчас",en:"Actions happening now"},
+  {n:18,count:27,title:"Поездки и помощь",en:"Travel and helping"},
+  {n:19,count:18,title:"Одежда и покупки",en:"Clothes and shopping"},
+  {n:20,count:23,title:"Возраст и планы",en:"Age and plans"}
+ ];
+ let selected=16,screen="catalog",tab="words",cardIndex=0,flip=false,reverse=false,weakOnly=false,search="",quiz=null;
+ try{const x=JSON.parse(localStorage.getItem("cc2-lesson-selection-v2")||"{}");if(info.some(v=>v.n===x.selected))selected=x.selected;}catch(e){}
+ const words=n=>CURRICULUM.book.filter(x=>x.s==="L"+n && x.exCN && x.exRU);
+ const canOpen=n=>!BOOT||(!BOOT.access.blocked && BOOT.access.book>=n);
+ const known=items=>items.filter(x=>P[x.h]?.s==="know").length;
+ const title=n=>info.find(x=>x.n===n);
+ const changed=()=>{try{localStorage.setItem("cc2-lesson-selection-v2",JSON.stringify({selected}))}catch(e){}};
+ const open=(n,mode="words")=>{selected=n;screen="lesson";tab=mode;search="";quiz=null;cardIndex=0;flip=false;changed();render();scrollTo(0,0)};
+ const progress=items=>'<div class="hx-stat-line"><span>'+t("Освоено","Learned")+'</span><strong>'+known(items)+' / '+items.length+'</strong></div><progress max="'+(items.length||1)+'" value="'+known(items)+'"></progress>';
+ const btn=(id,label,style="")=>'<button type="button" class="b '+style+'" id="'+id+'">'+label+'</button>';
+ const speaker=(id,label="Озвучить")=>'<button type="button" class="chip" data-hx-speak="'+id+'" aria-label="'+label+'">'+t("Слушать","Listen")+'</button>';
+ const plan=[["1–2","16","Частотность, учёба, интернет и общение"],["3–4","17","正在, транспорт и аудирование"],["5–6","18","旅行, 帮忙, 顺便 и просьбы"],["7–8","19","Одежда, примерка и 一点儿"],["9","20","Планы, возраст и даты"],["10–11","—","Исправление ошибок и сборка фраз"],["12","—","Диалоги, 5–7 предложений"],["13","—","Пробный экзамен на 100 баллов"],["14","—","Повтор только слабых тем"]];
+ function catalog(r){
+  const cards=info.map(x=>{
+   const access=canOpen(x.n),items=access?words(x.n):[],pct=access&&items.length?Math.round(100*known(items)/items.length):0;
+   return '<button class="hx-lesson-tile" type="button" data-hx-lesson="'+x.n+'"><span class="hx-pill">'+t("Урок","Lesson")+' '+x.n+'</span><strong>'+t(x.title,x.en)+'</strong><span class="zh">'+esc(CURRICULUM.titles[x.n-1]||"")+'</span><span class="hx-tile-count">'+x.count+' '+t("слов","words")+'</span><div class="hx-mini-track"><span style="width:'+pct+'%"></span></div><span class="hx-muted">'+(access?t("Выучено","Known")+": "+known(items)+"/"+x.count:t("Требуется доступ","Access required"))+'</span></button>';
+  }).join("");
+  r.innerHTML='<section class="hx-hero"><span class="hx-eyebrow">'+t("Отдельная программа обучения","Focused learning course")+'</span><h1>'+t("Уроки 16–20","Lessons 16–20")+'</h1><p>'+t("Изучай по одному уроку: слова → карточки → проверка → предложения. Без длинного общего списка.","Learn one lesson at a time: words, flashcards, quiz, examples.")+'</p><div class="hx-hero-stats"><span>5 '+t("уроков","lessons")+'</span><span>130 '+t("слов","words")+'</span><span>'+t("Прогресс сохраняется","Progress saved")+'</span></div>'+btn("hx-start",t("Продолжить урок","Continue lesson")+" "+selected)+"</section>"+
+  '<div class="hx-section-head"><div><h2>'+t("Выбери урок","Choose a lesson")+'</h2><p>'+t("Каждый урок — отдельный набор слов и упражнений.","Each lesson has its own vocabulary and exercises.")+'</p></div></div><div class="hx-lesson-grid">'+cards+'</div>'+
+  '<details class="hx-archive hx-plan"><summary>'+t("План на 14 дней · 4 часа в день","14-day plan · 4 hours per day")+'</summary><div class="small">'+t("Ежедневно: 55 минут слова, 55 минут карточки, 70 минут предложения, 60 минут тесты и письмо.","Each day: 55 min words, 55 min cards, 70 min sentences, 60 min testing and writing.")+'</div>'+plan.map(([days,l,desc])=>'<p><strong>'+t("День","Day")+" "+days+(l!=="—"?" · "+t("урок","lesson")+" "+l:"")+'</strong><span class="hx-muted"> — '+desc+'</span></p>').join("")+'</details>'+
+  '<div class="hx-intro-actions">'+btn("hx-goto-exam",t("Экзамен 14–19","Exam 14–19"),"main")+btn("hx-all-old",t("Все уроки учебника","All textbook lessons"))+'</div>';
+  r.querySelector("#hx-start").onclick=()=>open(selected);
+  r.querySelectorAll("[data-hx-lesson]").forEach(b=>b.onclick=()=>open(+b.dataset.hxLesson));
+  r.querySelector("#hx-goto-exam").onclick=()=>{S.tab="prep";render();scrollTo(0,0)};
+  r.querySelector("#hx-all-old").onclick=()=>{S.tab="lessons";render();scrollTo(0,0)};
+ }
+ function renderWords(r,items){
+  const w=items.filter(x=>!search||[x.h,x.p,x.r,x.exCN,x.exRU,x.note||""].some(y=>String(y).toLowerCase().includes(search.toLowerCase())));
+  const html=w.map((x,i)=>{
+   const idx=items.indexOf(x),state=P[x.h]?.s;
+   return '<details class="hx-vocab"><summary><span class="zh hx-char" lang="zh">'+esc(x.h)+'</span><span class="hx-word-description"><strong>'+esc(x.p)+'</strong><small>'+esc(x.r)+'</small></span><span class="hx-arrow">›</span></summary><div class="hx-vocab-body"><div class="hx-example"><div class="zh" lang="zh">'+esc(x.exCN)+'</div><p>'+esc(x.exRU)+'</p></div>'+(x.note?'<p class="hx-muted">'+esc(x.note)+'</p>':'')+'<p class="hx-muted" data-hx-status="'+idx+'">'+(state==="know"?t("Выучено","Known"):state==="dont"||state==="mix"?t("Нужно повторить","Needs review"):t("Не отмечено","Not rated"))+'</p><div class="hx-actions">'+speaker(idx)+btn("","", "").replace('id=""','data-hx-flash="'+idx+'"').replace('></button>','>'+t("Карточка","Flashcard")+'</button>')+'</div><div class="hx-actions"><button class="b" data-hx-mark="'+idx+'" data-rating="know">'+t("Знаю","Know")+'</button><button class="b" data-hx-mark="'+idx+'" data-rating="dont">'+t("Повторить","Review")+'</button></div></div></details>';
+  }).join("");
+  r.insertAdjacentHTML("beforeend",'<div class="hx-section-head"><div><h2>'+t("Слова урока","Vocabulary")+'</h2><p>'+t("Нажми на слово, чтобы открыть пример и пояснение.","Tap a word for its example and explanation.")+'</p></div></div><input class="hx-field" id="hx-search" type="search" placeholder="'+t("Поиск по словам или переводу","Search words or translation")+'" value="'+esc(search)+'"><div id="hx-word-list">'+(html||'<div class="card">'+t("Слова не найдены.","No matching words.")+'</div>')+'</div>');
+  r.querySelector("#hx-search").onchange=x=>{search=x.target.value.trim();render()};
+  r.querySelectorAll("[data-hx-flash]").forEach(b=>b.onclick=()=>{cardIndex=+b.dataset.hxFlash;weakOnly=false;flip=false;tab="cards";render();scrollTo(0,0)});
+  r.querySelectorAll("[data-hx-mark]").forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.hxMark;
+   mark({h:items[i].h},b.dataset.rating);
+   const p=r.querySelector('[data-hx-status="'+i+'"]');if(p)p.textContent=b.dataset.rating==="know"?t("Выучено","Known"):t("Нужно повторить","Needs review");
+   const line=r.querySelector(".hx-stat-line strong");if(line)line.textContent=known(items)+" / "+items.length;
+   const prog=r.querySelector("progress");if(prog)prog.value=known(items);
+  });
+  r.querySelectorAll("[data-hx-speak]").forEach(b=>b.onclick=()=>speak(items[+b.dataset.hxSpeak].h));
+ }
+ function renderCards(r,items){
+  const set=weakOnly?items.filter(x=>P[x.h]?.s!=="know"):items;
+  if(cardIndex>=set.length)cardIndex=0;
+  let x=set[cardIndex];
+  r.insertAdjacentHTML("beforeend",'<div class="hx-section-head"><div><h2>'+t("Карточки","Flashcards")+'</h2><p>'+t("Сначала ответь по памяти, затем переверни карточку.","Recall the meaning before revealing it.")+'</p></div></div><div class="hx-actions"><button class="chip" id="hx-direction">'+(reverse?t("Русский → 汉字","Russian → Hanzi"):t("汉字 → русский","Hanzi → Russian"))+'</button><button class="chip" id="hx-weak" aria-pressed="'+weakOnly+'">'+t("Только сложные","Only difficult")+'</button></div>');
+  if(!set.length){
+   r.insertAdjacentHTML("beforeend",'<div class="card"><h2>'+t("Все слова отмечены как выученные","All words marked known")+'</h2>'+btn("hx-show-all",t("Показать все карточки","Show all flashcards"),"main")+'</div>');
+   r.querySelector("#hx-show-all").onclick=()=>{weakOnly=false;cardIndex=0;render()};
+  }else{
+   r.insertAdjacentHTML("beforeend",'<div class="hx-counter">'+(cardIndex+1)+' / '+set.length+'</div><button class="hx-flashcard" type="button" id="hx-flip" aria-pressed="'+flip+'"><small>'+t("Нажми, чтобы перевернуть","Tap to flip")+'</small>'+
+   (!flip?(reverse?'<span class="hx-back-word">'+esc(x.r)+'</span>':'<span class="zh hx-front-char" lang="zh">'+esc(x.h)+'</span>'):
+   '<span class="zh hx-front-char" lang="zh">'+esc(x.h)+'</span><span class="hx-pinyin">'+esc(x.p)+'</span><span class="hx-back-word">'+esc(x.r)+'</span><span class="zh hx-flash-example">'+esc(x.exCN)+'</span><small>'+esc(x.exRU)+'</small>')+'</button>'+
+   '<div class="hx-actions" style="margin-top:14px"><button class="b" id="hx-known">'+t("Знаю","I know it")+'</button><button class="b" id="hx-review">'+t("Нужно повторить","Review again")+'</button></div><div class="hx-actions" style="margin-top:7px">'+btn("hx-prev",t("← Назад","← Previous"))+btn("hx-next",t("Следующая →","Next →"),"main")+'</div>'+btn("hx-card-speak",t("Слушать произношение","Hear pronunciation")));
+   const next=dir=>{cardIndex=(cardIndex+dir+set.length)%set.length;flip=false;render()};
+   r.querySelector("#hx-flip").onclick=()=>{flip=!flip;render()};
+   r.querySelector("#hx-known").onclick=()=>{mark({h:x.h},"know");if(weakOnly){cardIndex=0;}else cardIndex=(cardIndex+1)%set.length;flip=false;render()};
+   r.querySelector("#hx-review").onclick=()=>{mark({h:x.h},"dont");next(1)};
+   r.querySelector("#hx-prev").onclick=()=>next(-1);
+   r.querySelector("#hx-next").onclick=()=>next(1);
+   r.querySelector("#hx-card-speak").onclick=()=>speak(x.h);
+  }
+  r.querySelector("#hx-direction").onclick=()=>{reverse=!reverse;flip=false;render()};
+  r.querySelector("#hx-weak").onclick=()=>{weakOnly=!weakOnly;cardIndex=0;flip=false;render()};
+ }
+ function beginQuiz(items,subset=null){
+  const base=(subset||items).slice().sort(()=>Math.random()-.5).slice(0,10);
+  quiz={items:base.map(x=>{const wrong=items.filter(y=>y.h!==x.h&&y.r!==x.r).map(y=>y.r).sort(()=>Math.random()-.5);return {h:x.h,p:x.p,r:x.r,exCN:x.exCN,exRU:x.exRU,options:[x.r,...wrong.slice(0,3)].sort(()=>Math.random()-.5)}}),index:0,correct:0,wrong:[],answer:null,finished:false};
+ }
+ function renderQuiz(r,items){
+  if(!quiz)beginQuiz(items);
+  const x=quiz.items[quiz.index];
+  r.insertAdjacentHTML("beforeend",'<div class="hx-section-head"><div><h2>'+t("Проверка знаний","Knowledge check")+'</h2><p>'+t("10 вопросов только из этого урока.","10 questions from this lesson only.")+'</p></div></div>');
+  if(!x||quiz.finished){
+   r.insertAdjacentHTML("beforeend",'<div class="card"><span class="hx-pill">'+t("Результат","Result")+'</span><div class="big">'+quiz.correct+' / '+quiz.items.length+'</div><p>'+t("Ошибок","Mistakes")+": "+quiz.wrong.length+'</p>'+btn("hx-quiz-again",t("Новый тест","New quiz"),"main")+(quiz.wrong.length?btn("hx-quiz-mistakes",t("Повторить ошибки","Retry mistakes")):"")+'</div>');
+   r.querySelector("#hx-quiz-again").onclick=()=>{beginQuiz(items);render()};
+   if(quiz.wrong.length)r.querySelector("#hx-quiz-mistakes").onclick=()=>{const missed=items.filter(x=>quiz.wrong.includes(x.h));beginQuiz(items,missed);render()};
+   return;
+  }
+  const done=quiz.answer!==null;
+  r.insertAdjacentHTML("beforeend",'<div class="card"><div class="hx-stat-line"><span>'+t("Вопрос","Question")+" "+(quiz.index+1)+" / "+quiz.items.length+'</span><strong>'+t("Правильно","Correct")+": "+quiz.correct+'</strong></div><progress max="'+quiz.items.length+'" value="'+(quiz.index+1)+'"></progress><p class="hx-muted">'+t("Как переводится слово?","What does this word mean?")+'</p><div class="zh" style="font-size:clamp(35px,8vw,52px);text-align:center;margin:15px 0">'+esc(x.h)+'</div>'+
+ x.options.map((opt,i)=>'<button class="hx-quiz-option" type="button" data-hx-answer="'+i+'" aria-pressed="'+(quiz.answer===opt)+'" '+(done?"disabled":"")+'>'+esc(opt)+'</button>').join('')+
+ (done?'<div class="hx-feedback"><strong>'+ (quiz.answer===x.r?t("Верно","Correct"):t("Правильный ответ","Correct answer")+": "+esc(x.r))+'</strong><p class="zh">'+esc(x.exCN)+'</p><p>'+esc(x.exRU)+'</p></div>'+btn("hx-quiz-next",quiz.index===quiz.items.length-1?t("Итог","Finish"):t("Следующий вопрос","Next question"),"main"):'')+
+ '</div>');
+  r.querySelectorAll("[data-hx-answer]").forEach(b=>b.onclick=()=>{const ans=x.options[+b.dataset.hxAnswer];quiz.answer=ans;if(ans===x.r){quiz.correct++;mark({h:x.h},"know")}else{quiz.wrong.push(x.h);mark({h:x.h},"dont")}render()});
+  const next=r.querySelector("#hx-quiz-next");if(next)next.onclick=()=>{if(quiz.index===quiz.items.length-1)quiz.finished=true;else quiz.index++;quiz.answer=null;render()};
+ }
+ function renderExamples(r,items){
+  const grammar=CURRICULUM.grammar["L"+selected]||[];
+  r.insertAdjacentHTML("beforeend",'<div class="hx-section-head"><div><h2>'+t("Правила и предложения","Rules and examples")+'</h2><p>'+t("Прочитай пример и составь своё предложение.","Read and make your own example.")+'</p></div></div>'+
+  '<div class="card"><h2>'+t("Коротко о грамматике","Grammar essentials")+'</h2>'+grammar.map(([a,b])=>'<div class="hx-rule"><strong>'+esc(a)+'</strong><p>'+esc(b)+'</p></div>').join('')+'</div>'+
+  items.map((x,i)=>'<div class="card"><div class="hx-stat-line"><strong class="zh" style="font-size:24px">'+esc(x.h)+'</strong><button class="chip" data-hx-example-speak="'+i+'">'+t("Слушать","Listen")+'</button></div><p class="zh" style="font-size:22px;line-height:1.75">'+esc(x.exCN)+'</p><p>'+esc(x.exRU)+'</p>'+(x.note?'<p class="hx-muted">'+esc(x.note)+'</p>':'')+'</div>').join('')+
+  '<div class="hx-actions">'+btn("hx-write",t("Потренировать написание","Practice writing"),"main")+btn("hx-to-quiz",t("Проверить себя","Test yourself"))+'</div>');
+  r.querySelectorAll("[data-hx-example-speak]").forEach(b=>b.onclick=()=>speak(items[+b.dataset.hxExampleSpeak].exCN));
+  r.querySelector("#hx-write").onclick=()=>{S.course="book";S.scope="L"+selected;S.tab="write";render();scrollTo(0,0)};
+  r.querySelector("#hx-to-quiz").onclick=()=>{tab="quiz";quiz=null;render();scrollTo(0,0)};
+ }
+ function lesson(r){
+  const i=title(selected),items=canOpen(selected)?words(selected):[];
+  r.innerHTML='<button class="hx-back" type="button" id="hx-home">← '+t("К списку уроков","Back to lessons")+'</button><div class="card"><div class="hx-lesson-heading"><div><span class="hx-pill">'+t("Урок","Lesson")+" "+selected+'</span><h1>'+t(i.title,i.en)+'</h1><p class="zh">'+esc(CURRICULUM.titles[selected-1]||"")+'</p></div></div>'+ (items.length?progress(items):'<p class="hx-muted">'+t("Для этого урока требуется доступ к полному учебнику.","This lesson requires full textbook access.")+'</p>')+'</div>';
+  r.querySelector("#hx-home").onclick=()=>{screen="catalog";render();scrollTo(0,0)};
+  if(!items.length){r.insertAdjacentHTML("beforeend",btn("hx-access",t("Запросить доступ","Request access"),"main"));r.querySelector("#hx-access").onclick=()=>{S.course="book";S.scope="L"+selected;S.tab="access";render()};return}
+  const seg=[["words",t("Слова","Words")],["cards",t("Карточки","Cards")],["quiz",t("Мини-тест","Mini quiz")],["examples",t("Фразы","Examples")]];
+  r.insertAdjacentHTML("beforeend",'<div class="hx-segments" role="group" aria-label="'+t("Режим обучения","Learning mode")+'">'+seg.map(([k,label])=>'<button type="button" class="hx-segment" data-hx-tab="'+k+'" aria-current="'+(tab===k)+'">'+label+'</button>').join('')+'</div>');
+  r.querySelectorAll("[data-hx-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.hxTab;flip=false;cardIndex=0;if(tab==="quiz")quiz=null;render();scrollTo(0,0)});
+  if(tab==="words")renderWords(r,items);
+  else if(tab==="cards")renderCards(r,items);
+  else if(tab==="quiz")renderQuiz(r,items);
+  else renderExamples(r,items);
+ }
+ V.studyplus=r=>{if(screen==="catalog")catalog(r);else lesson(r)};
+ const original=V.lessons;
+ V.lessons=r=>{
+  original(r);if(S.course!=="book")return;
+  r.insertAdjacentHTML("afterbegin",'<section class="hx-hero"><span class="hx-eyebrow">'+t("Учебник · отдельные уроки","Textbook · focused lessons")+'</span><h1>'+t("Учи китайский по шагам","Study Chinese step by step")+'</h1><p>'+t("Новые уроки 16–20 разделены на словарь, карточки, тест и фразы. Твой прогресс сохраняется.","Lessons 16–20 now have individual vocabulary, flashcards, quizzes and examples. Progress is saved.")+'</p><div class="hx-hero-stats"><span>5 '+t("уроков","lessons")+'</span><span>130 '+t("слов","words")+'</span></div>'+btn("hx-hero-lessons",t("Открыть уроки 16–20","Open lessons 16–20"))+'</section><div class="hx-intro-actions">'+btn("hx-hero-exam",t("Экзамен без пометок","Clean exam"),"main")+btn("hx-hero-legacy",t("Экзамен 1–13","Exam 1–13"))+'</div><div class="hx-section-head"><div><h2>'+t("Все уроки учебника","All textbook lessons")+'</h2><p>'+t("Старые материалы и упражнения сохранены ниже.","Existing lessons and exercises are preserved below.")+'</p></div></div>');
+  r.querySelector("#hx-hero-lessons").onclick=()=>{screen="catalog";S.tab="studyplus";render();scrollTo(0,0)};
+  r.querySelector("#hx-hero-exam").onclick=()=>{S.tab="prep";render();scrollTo(0,0)};
+  r.querySelector("#hx-hero-legacy").onclick=()=>{S.tab="exams";render();scrollTo(0,0)};
+ };
+})();
 const TABS=[['lessons','Уроки'],['dict','Словарь'],['cards','Карточки'],['quiz','Тест'],['sent','Фразы'],['write','Пропись'],['fix','Ошибки'],['info','Инфо'],['access','Доступ'],['strokes','Черты'],['radicals','Ключи'],['exams','Экзамены'],['studyplus','Уроки 16–20 +'],['prep','Экзамен 14–19']];
 
 const MENU_ICONS=[
