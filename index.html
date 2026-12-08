@@ -2867,6 +2867,9 @@ function examView(r){
 }
 V.exams=examView;
 UI_EN['Экзамены']='Exams';UI_EN['Экзамен 14–19']='Exam 14–19';UI_EN['Уроки 16–20 +']='Lessons 16–20 +';UI_EN['Учебник · 1–20']='Textbook · 1–20';UI_EN['Учебник · уроки 1–20']='Textbook · lessons 1–20';UI_EN['Экзамен · уроки 1–13']='Exam · lessons 1–13';UI_EN['Подготовка к экзамену']='Exam preparation';
+UI_EN['Слова и примеры 16–20']='Words and examples 16–20';
+UI_EN['Подборки 16–20 по фотографиям: слова, примеры, грамматика и подготовка к экзамену.']='Lessons 16–20 from photographs: vocabulary, examples, grammar and exam preparation.';
+UI_EN['Уроки 1–13 сохранены из прежней базы. Материалы уроков 16–20 составлены по присланным страницам, а не по полному учебнику.']='Lessons 1–13 are preserved. Lessons 16–20 use the supplied photos and are not a complete transcription of the textbook.';
 
 const beforeExamLessons=V.lessons;V.lessons=r=>{beforeExamLessons(r);r.insertAdjacentHTML('afterbegin',`<button class="b" id=lesson-exam-link>${examText('Экзамен · уроки 1–13 →','Exam · lessons 1–13 →')}</button>`);$('#lesson-exam-link').onclick=()=>{S.tab='exams';render();scrollTo(0,0);};};
 (function installHanyuModules(){
