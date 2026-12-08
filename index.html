@@ -3109,6 +3109,188 @@ const beforeExamLessons=V.lessons;V.lessons=r=>{beforeExamLessons(r);r.insertAdj
   r.querySelector("#hx-hero-legacy").onclick=()=>{S.tab="exams";render();scrollTo(0,0)};
  };
 })();
+(function installExamUI(){
+  const local=(ru,en)=>enMode()?en:ru;
+  const data=EXAM2_DATA,questions=data?.questions||[],sections=data?.sections||[],lookup=new Map(questions.map(q=>[q.id,q]));
+  const key="cc2-prep-december-14-19-v1";
+  let loaded=false,attempt=null,screen="home",review="missed";
+  const escStr=x=>esc(String(x??""));
+  const valid=()=>data&&(!BOOT||(!BOOT.access.blocked&&BOOT.access.book>=19));
+  const isAuto=q=>q.type==="text"||q.type==="select";
+  const norm=x=>String(x||"").replace(/[\s，。！？；：、"'“”‘’（）()]/g,"").toLowerCase();
+  const correct=q=>isAuto(q)&&(q.type==="select"?String(attempt.answers[q.id]||"")===q.answer:norm(attempt.answers[q.id])===norm(q.answer));
+  const writtenScore=q=>{
+    const a=String(attempt.answers[q.id]||"").trim(),v=attempt.marks[q.id];
+    return a&&typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=q.points?v:null;
+  };
+  const earned=q=>isAuto(q)?(correct(q)?q.points:0):(writtenScore(q)??0);
+  const pending=q=>!isAuto(q)&&String(attempt.answers[q.id]||"").trim()&&writtenScore(q)===null;
+  const summary=(ids=attempt.ids)=>ids.reduce((sum,id)=>{
+    const q=lookup.get(id);
+    return {points:sum.points+earned(q),max:sum.max+q.points,pending:sum.pending+(pending(q)?1:0)};
+  },{points:0,max:0,pending:0});
+  const missed=q=>isAuto(q)?!correct(q):writtenScore(q)!==q.points;
+  const save=()=>{try{localStorage.setItem(key,JSON.stringify(attempt))}catch(e){}};
+  function load(){
+    if(loaded)return;loaded=true;
+    try{
+      const a=JSON.parse(localStorage.getItem(key)||"null");
+      if(!a||a.v!==1||!["exam","practice"].includes(a.mode)||!Array.isArray(a.ids)||a.ids.length<1||a.ids.length>66||new Set(a.ids).size!==a.ids.length||a.ids.some(id=>!lookup.has(id)))return;
+      attempt={...a,answers:{},marks:{},checked:{},index:Math.max(0,Math.min(a.ids.length-1,Number(a.index)||0))};
+      for(const id of a.ids){
+        if(typeof a.answers?.[id]==="string"&&a.answers[id].length<=6000)attempt.answers[id]=a.answers[id];
+        const q=lookup.get(id);
+        if(!isAuto(q)&&typeof a.marks?.[id]==="number"&&a.marks[id]>=0&&a.marks[id]<=q.points)attempt.marks[id]=a.marks[id];
+        if(a.checked?.[id]===true)attempt.checked[id]=true;
+      }
+      if(a.mode==="exam"){
+        attempt.deadline=Number(a.deadline)||Number(a.created||Date.now())+120*60000;
+        if(!attempt.finished&&Date.now()>=attempt.deadline)attempt.finished=true;
+      }
+      screen=attempt.finished?"result":"question";
+    }catch(e){attempt=null}
+  }
+  function timeRemaining(){return Math.max(0,Math.ceil(((attempt?.deadline||0)-Date.now())/1000))}
+  function fmt(seconds){return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}
+  function start(mode,group=null,ids=null){
+    if(attempt&&!attempt.finished&&!window.confirm(local("Начатая работа будет заменена новой. Продолжить?","This will replace your unfinished work. Continue?")))return;
+    const selected=ids?.length?ids:questions.filter(q=>!group||q.section===group).map(q=>q.id);
+    attempt={v:1,mode,ids:selected,index:0,answers:{},marks:{},checked:{},finished:false,created:Date.now(),deadline:mode==="exam"?Date.now()+120*60000:null};
+    screen="question";review="missed";save();render();scrollTo(0,0);
+  }
+  function move(i){attempt.index=Math.max(0,Math.min(i,attempt.ids.length-1));save();render();scrollTo(0,0)}
+  function finish(){attempt.finished=true;screen="result";save();render();scrollTo(0,0)}
+  const scoreSelect=q=>{
+    const value=writtenScore(q);
+    const options=Array.from({length:Math.round(q.points*2)+1},(_,i)=>i/2);
+    return `<label class="small">${local("Оценка по образцу","Self-grade against model")}
+      <select data-clean-grade="${q.id}"><option value="">${local("Не проверено","Not graded")}</option>
+      ${options.map(v=>`<option value="${v}" ${value===v?"selected":""}>${v} / ${q.points}</option>`).join("")}</select></label>`;
+  };
+  function home(root){
+    root.innerHTML=`
+      <header class="px-head"><span class="hx-pill">${local("По фотографиям контрольной","Based on your exam photos")}</span>
+      <h1>${local("Экзамен 14–19 · чистый вариант","Clean exam · lessons 14–19")}</h1>
+      <p>${local("Только печатные задания: без твоих написанных ответов, зачёркиваний и пометок учителя.","Printed questions only — without your handwritten answers or teacher markings.")}</p></header>
+      <div class="px-stat-grid"><div class="px-stat"><strong>66</strong><span>${local("заданий","questions")}</span></div>
+      <div class="px-stat"><strong>100</strong><span>${local("баллов","points")}</span></div>
+      <div class="px-stat"><strong>120</strong><span>${local("минут","minutes")}</span></div></div>
+      <div class="card"><h2>${local("Выбери режим","Choose a mode")}</h2>
+      <p class="hx-muted">${local("В тренировке видно объяснение после проверки. В пробном экзамене ответы скрыты до сдачи.","Practice reveals explanations after checking. The mock exam hides answers until submission.")}</p>
+      <button class="b main" id="cx-practice">${local("Учиться · с объяснениями","Study with explanations")}</button>
+      <button class="b" id="cx-mock">${local("Пробный экзамен · 120 минут","Mock exam · 120 minutes")}</button>
+      ${attempt?`<button class="b" id="cx-resume">${attempt.finished?local("Предыдущий результат","Previous result"):local("Продолжить сохранённое","Resume saved progress")}</button>`:""}
+      </div>
+      <div class="hx-section-head"><div><h2>${local("Тренировка по темам","Practice by section")}</h2>
+      <p>${local("Можно выбрать только один тип заданий.","Choose one question type.")}</p></div></div>
+      <div class="px-section-grid">${sections.map((section,i)=>`
+      <button type="button" class="px-section" data-cx-section="${section.id}">
+      <span class="px-section-number">${String(i+1).padStart(2,"0")}</span>
+      <strong>${escStr(section.title.replace(/^[一二三四五六七]\s*·\s*/,""))}</strong>
+      <small>${questions.filter(q=>q.section===section.id).length} ${local("заданий","questions")} · ${section.points} ${local("баллов","points")}</small>
+      </button>`).join("")}</div>
+      <p class="px-banner">${local("В разделе «Исправь предложения» ошибки есть только в напечатанных условиях — это задания. Образцы решений учебные, не официальный ключ.","The correction section contains deliberately incorrect printed sentences, not your personal mistakes. The model answers are study aids.")}</p>`;
+    root.querySelector("#cx-practice").onclick=()=>start("practice");
+    root.querySelector("#cx-mock").onclick=()=>start("exam");
+    root.querySelectorAll("[data-cx-section]").forEach(b=>b.onclick=()=>start("practice",b.dataset.cxSection));
+    const resume=root.querySelector("#cx-resume");if(resume)resume.onclick=()=>{screen=attempt.finished?"result":"question";render()};
+  }
+  function question(root){
+    if(attempt.mode==="exam"&&timeRemaining()<=0){finish();return}
+    const q=lookup.get(attempt.ids[attempt.index]),a=attempt.answers[q.id]||"";
+    const section=sections.find(s=>s.id===q.section);
+    const reveal=attempt.mode==="practice"&&attempt.checked[q.id];
+    const manual=!isAuto(q);
+    root.innerHTML=`
+      <button class="hx-back" id="cx-home">← ${local("К разделам","Sections")}</button>
+      <div class="card px-question">
+       <div class="px-topline"><span class="hx-pill">${attempt.mode==="exam"?local("Пробный экзамен","Mock exam"):local("Тренировка","Practice")}</span>
+       <span class="px-time" id="cx-clock">${attempt.mode==="exam"?fmt(timeRemaining()):""}</span></div>
+       <p class="hx-muted">${escStr(section.title)} · ${q.points} ${local("балла","points")}</p>
+       <div class="hx-stat-line"><span>${local("Вопрос","Question")} ${attempt.index+1} / ${attempt.ids.length}</span>
+       <strong>${Math.round((attempt.index+1)*100/attempt.ids.length)}%</strong></div>
+       <progress max="${attempt.ids.length}" value="${attempt.index+1}"></progress>
+       ${q.section==="fix"?`<p class="px-prompt-note">${local("Исправь ошибку в напечатанном предложении.","Correct the deliberately incorrect printed sentence.")}</p>`:""}
+       <p class="zh px-prompt" lang="zh">${escStr(q.prompt)}</p>
+       ${q.section==="fill"&&+q.id.split("-")[1]<=10?`<details class="px-wordbank"><summary>${local("Банк слов","Word bank")}</summary><div class="zh">律师 · 阅读 · 照片 · 练习 · 出租车 · 公园 · 中药 · 邮件 · 正在 · 教</div></details>`:""}
+       ${q.type==="select"?q.options.map(op=>`<button type="button" class="px-choice" data-cx-option="${op[0]}" aria-pressed="${a===op[0]}">${escStr(op)}</button>`).join(""):
+       `<label class="small" for="cx-answer">${local("Твой новый ответ","Your new answer")}</label>
+       <textarea class="px-textarea" id="cx-answer" rows="${q.type==="essay"?8:3}" placeholder="${local("Напиши ответ по-китайски","Write an answer in Chinese")}">${escStr(a)}</textarea>`}
+       ${attempt.mode==="practice"?`<button class="b main" id="cx-check">${local("Проверить и показать образец","Check and reveal model")}</button>`:
+       `<p class="px-banner">${local("Правильные ответы будут показаны после сдачи экзамена.","Correct answers will appear after you finish.")}</p>`}
+       ${reveal?`<div class="px-model" id="cx-model"><span class="hx-pill">${local("Правильный образец","Model solution")}</span>
+        <p class="zh" lang="zh">${escStr(q.answer)}</p><p>${escStr(q.explain)}</p>
+        ${manual?(String(a).trim()?scoreSelect(q):`<p class="hx-muted">${local("Сначала напиши ответ для оценки.","Write an answer before grading.")}</p>`):
+        `<strong class="${correct(q)?"px-success":"px-error"}">${correct(q)?local("Правильно","Correct"):local("Отличается от образца — повтори правило","Review the rule and try again")}</strong>`}</div>`:""}
+       <div class="px-navigator"><button class="b" id="cx-prev" ${attempt.index===0?"disabled":""}>← ${local("Назад","Previous")}</button>
+       <button class="b main" id="cx-next">${attempt.index===attempt.ids.length-1?local("Завершить","Finish"):local("Далее →","Next →")}</button></div>
+       <label class="small">${local("Перейти к вопросу","Jump to question")}
+       <select id="cx-jump" style="display:block;width:100%;margin:7px 0 0">
+       ${attempt.ids.map((id,i)=>`<option value="${i}" ${i===attempt.index?"selected":""}>${i+1}. ${escStr(lookup.get(id).prompt.slice(0,25))}</option>`).join("")}</select></label>
+      </div>`;
+    root.querySelector("#cx-home").onclick=()=>{screen="home";render();scrollTo(0,0)};
+    const input=root.querySelector("#cx-answer");
+    if(input)input.oninput=e=>{attempt.answers[q.id]=e.target.value;attempt.checked[q.id]=false;delete attempt.marks[q.id];save();const panel=root.querySelector("#cx-model");if(panel)panel.hidden=true;};
+    root.querySelectorAll("[data-cx-option]").forEach(b=>b.onclick=()=>{attempt.answers[q.id]=b.dataset.cxOption;attempt.checked[q.id]=false;save();render()});
+    const check=root.querySelector("#cx-check");if(check)check.onclick=()=>{attempt.checked[q.id]=true;save();render()};
+    const grade=root.querySelector("[data-clean-grade]");if(grade)grade.onchange=e=>{if(e.target.value==="")delete attempt.marks[q.id];else if(String(attempt.answers[q.id]||"").trim())attempt.marks[q.id]=Number(e.target.value);save()};
+    root.querySelector("#cx-prev").onclick=()=>move(attempt.index-1);
+    root.querySelector("#cx-next").onclick=()=>{if(attempt.index===attempt.ids.length-1)finish();else move(attempt.index+1)};
+    root.querySelector("#cx-jump").onchange=e=>move(+e.target.value);
+  }
+  function results(root){
+    const sc=summary(),missedIds=attempt.ids.filter(id=>missed(lookup.get(id)));
+    const status=sc.pending?local("Предварительный результат: нужно проверить письменные ответы — ","Provisional result: written answers require grading — ")+sc.pending:
+      local("Все ответы оценены.","All answers graded.");
+    root.innerHTML=`
+      <button class="hx-back" id="cx-home">← ${local("К подготовке","Back to preparation")}</button>
+      <div class="card"><span class="hx-pill">${local("Итоги экзамена","Exam results")}</span>
+      <div class="px-score" id="cx-score">${sc.points} <small>/ ${sc.max}</small></div>
+      <p class="hx-muted" id="cx-status">${status}</p>
+      <div class="px-stat-grid"><div class="px-stat"><strong>${attempt.ids.length}</strong><span>${local("вопросов","questions")}</span></div>
+      <div class="px-stat"><strong>${missedIds.length}</strong><span>${local("повторить","review")}</span></div>
+      <div class="px-stat"><strong>${sc.pending}</strong><span>${local("оценить","to grade")}</span></div></div>
+      <button class="b main" id="cx-retry">${local("Повторить сложные вопросы","Retry missed questions")}</button>
+      <button class="b" id="cx-new">${local("Новый пробный экзамен","New full mock exam")}</button></div>
+      <div class="card"><h2>${local("Результат по разделам","Scores by section")}</h2>
+      ${sections.map(sec=>{const ids=attempt.ids.filter(id=>lookup.get(id).section===sec.id);if(!ids.length)return "";const x=summary(ids);
+        return `<div class="px-section-score"><span>${escStr(sec.title)}</span><strong>${x.points} / ${x.max}${x.pending?" *":""}</strong></div>`;}).join("")}
+      <p class="small">${local("* Нужна самопроверка письменных ответов.","* Written answers need self-assessment.")}</p></div>
+      <div class="hx-section-head"><div><h2>${local("Разбор ответов","Review answers")}</h2><p>${local("Здесь только твои новые ответы и правильные образцы.","Only your new answers and model solutions appear here.")}</p></div></div>
+      <div class="hx-actions">
+       <button class="chip" data-cx-filter="missed" aria-pressed="${review==="missed"}">${local("Ошибки","Missed")}</button>
+       <button class="chip" data-cx-filter="written" aria-pressed="${review==="written"}">${local("Письменные","Written")}</button>
+       <button class="chip" data-cx-filter="all" aria-pressed="${review==="all"}">${local("Все","All")}</button>
+      </div>
+      ${attempt.ids.map((id,i)=>{const q=lookup.get(id),isMissed=missed(q),answer=String(attempt.answers[id]||"").trim();
+       if(review==="missed"&&!isMissed||review==="written"&&isAuto(q))return "";
+       return `<details class="px-review-row" data-cx-review="${id}"><summary>${isMissed?"○":"✓"} ${i+1}. ${escStr(q.prompt.slice(0,65))}</summary>
+        <div class="px-review-body"><p class="small">${local("Твой ответ","Your answer")}</p><p class="zh">${escStr(answer||local("Нет ответа","No answer"))}</p>
+        <p class="small">${local("Правильный образец","Model solution")}</p><p class="zh" style="font-size:21px">${escStr(q.answer)}</p><p>${escStr(q.explain)}</p>
+        ${isAuto(q)?`<strong>${earned(q)} / ${q.points}</strong>`:(answer?scoreSelect(q):`<p class="hx-muted">${local("Нет ответа: 0 баллов.","No answer: 0 points.")}</p>`)}</div></details>`;
+       }).join("")}`;
+    root.querySelector("#cx-home").onclick=()=>{screen="home";render();scrollTo(0,0)};
+    root.querySelector("#cx-retry").onclick=()=>start("practice",null,missedIds.length?missedIds:null);
+    root.querySelector("#cx-new").onclick=()=>start("exam");
+    root.querySelectorAll("[data-cx-filter]").forEach(b=>b.onclick=()=>{review=b.dataset.cxFilter;render()});
+    root.querySelectorAll("[data-clean-grade]").forEach(el=>el.onchange=e=>{
+      const id=e.target.dataset.cleanGrade,q=lookup.get(id);
+      if(!String(attempt.answers[id]||"").trim())return;
+      if(e.target.value==="")delete attempt.marks[id];
+      else{const num=Number(e.target.value);if(Number.isFinite(num)&&num>=0&&num<=q.points)attempt.marks[id]=num;}
+      save();
+      const expanded=[...root.querySelectorAll("details[open]")].map(d=>d.dataset.cxReview);
+      const oldY=window.scrollY;render();
+      for(const id of expanded){const d=root.querySelector(`[data-cx-review="${id}"]`);if(d)d.open=true}
+      window.scrollTo(0,oldY);
+    });
+  }
+  V.prep=root=>{
+    if(!valid()){root.innerHTML=`<div class="card"><h2>${local("Экзамен 14–19","Exam 14–19")}</h2><p>${local("Для этого раздела нужен доступ к учебнику 1–20.","You need lessons 1–20 access.")}</p><button class="b main" id="cx-access">${local("Посмотреть доступ","View access")}</button></div>`;root.querySelector("#cx-access").onclick=()=>{S.course="book";S.scope="L20";S.tab="access";render()};return}
+    load();if(screen==="home"||!attempt)home(root);else if(screen==="result"||attempt.finished)results(root);else question(root);
+  };
+  setInterval(()=>{if(!attempt||attempt.mode!=="exam"||attempt.finished||S.tab!=="prep")return;const sec=timeRemaining(),el=$('#cx-clock');if(el){el.textContent=fmt(sec);el.classList.toggle("warning",sec<600)}if(sec<=0)finish()},1000);
+})();
 const TABS=[['lessons','Уроки'],['dict','Словарь'],['cards','Карточки'],['quiz','Тест'],['sent','Фразы'],['write','Пропись'],['fix','Ошибки'],['info','Инфо'],['access','Доступ'],['strokes','Черты'],['radicals','Ключи'],['exams','Экзамены'],['studyplus','Уроки 16–20 +'],['prep','Экзамен 14–19']];
 
 const MENU_ICONS=[
