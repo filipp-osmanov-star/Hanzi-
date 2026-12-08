@@ -86,10 +86,10 @@ class AccessTests(unittest.TestCase):
 
     def test_admin_identity_requires_signature(self):
         self.assertEqual(self.request(auth=signed(ADMIN))['json']['access']['hsk'],2)
-        self.assertEqual(self.request(auth=signed(ADMIN))['json']['access']['book'],16)
+        self.assertEqual(self.request(auth=signed(ADMIN))['json']['access']['book'],20)
 
     def test_each_package_and_revocation(self):
-        for pkg,book,hsk in [('book8',8,0),('book16',16,0),('hsk1',3,1),('hsk2',3,2),('all',16,2)]:
+        for pkg,book,hsk in [('book8',8,0),('book16',16,0),('book20',20,0),('hsk1',3,1),('hsk2',3,2),('all',20,2)]:
             self.store.mutate(ADMIN,STUDENT,'grant',pkg)
             j=self.request(auth=signed())['json'];self.assertEqual((j['access']['book'],j['access']['hsk']),(book,hsk))
             self.assertEqual(len(j['curriculum']['hsk']),{0:0,1:300,2:500}[hsk])
