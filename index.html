@@ -2730,6 +2730,114 @@ V.exams=examView;
 UI_EN['Экзамены']='Exams';UI_EN['Экзамен 14–19']='Exam 14–19';UI_EN['Уроки 16–20 +']='Lessons 16–20 +';UI_EN['Учебник · 1–20']='Textbook · 1–20';UI_EN['Учебник · уроки 1–20']='Textbook · lessons 1–20';UI_EN['Экзамен · уроки 1–13']='Exam · lessons 1–13';UI_EN['Подготовка к экзамену']='Exam preparation';
 
 const beforeExamLessons=V.lessons;V.lessons=r=>{beforeExamLessons(r);r.insertAdjacentHTML('afterbegin',`<button class="b" id=lesson-exam-link>${examText('Экзамен · уроки 1–13 →','Exam · lessons 1–13 →')}</button>`);$('#lesson-exam-link').onclick=()=>{S.tab='exams';render();scrollTo(0,0);};};
+(function installHanyuModules(){
+ const mistakes=[
+ ["有点儿 / 一点儿","这件衣服有点儿肥。/ 我想要瘦一点儿的。","有点儿 перед свойством, 一点儿 после прилагательного при сравнении."],
+ ["预习 / 复习","我预习新的课文，复习旧的课文。","预习 — заранее, 复习 — повторять."],
+ ["骑 / 坐 / 开","我骑自行车去学校。","骑自行车, 坐汽车 или 开汽车; не 骑汽车."],
+ ["或者 / 还是","你喝茶还是咖啡？我喝茶或者咖啡都可以。","还是 — вопрос с выбором, 或者 — повествовательная альтернатива."],
+ ["都 + 是","我爸爸妈妈都是经理。","都 ставится после группы подлежащего, перед 是."],
+ ["是 + прилагательное","我们的学校很大。","通常 не говорят «学校是很大»."],
+ ["们 и количество","我们班有十八个留学生。","После числительного и счётного слова не добавляй 们."],
+ ["的 и принадлежность","这十多个苹果都是我的。","Моё / твоё / его без повторения существительного — 我的."],
+ ["正 / 正在","他正在看书呢。","Действие сейчас; отрицание «他没在看书»."],
+ ["Законченное действие","上周我买了一件羽绒服。","Не используй повтор «买买» для завершённой покупки."]
+ ];
+ const plan=[
+ ["1–2","Урок 16","Карточки, частотность 常 / 总是 / 有时候, 10 собственных предложений"],
+ ["3–4","Урок 17","在 / 正在 / 没在, транспорт, названия учебных предметов"],
+ ["5–6","Урок 18","顺便 / 替 / 帮忙, диалоги о поездках и просьбах"],
+ ["7–8","Урок 19","Одежда, 又…又…, 有点儿 / 一点儿, примерка"],
+ ["9","Урок 20","Возраст, даты, дни рождения и планы"],
+ ["10–11","Ошибки экзамена","Исправление предложений и составление фраз"],
+ ["12","Письмо","10 диалогов и сочинение из 5–7 предложений"],
+ ["13","Пробный экзамен","Все задания в режиме 120 минут, затем самопроверка"],
+ ["14","Повтор ошибок","Выпиши 20 слабых слов и повтори задания с ошибками"]
+ ];
+ let studyLesson=16,studySearch="";
+ V.studyplus=function(r){
+  const available=!BOOT || (!BOOT.access.blocked && BOOT.access.book>=studyLesson);
+  const items=available?CURRICULUM.book.filter(x=>x.s==="L"+studyLesson && x.exCN):[];
+  r.innerHTML='<div class="card"><h2>Учебник 1B · практика</h2><p>130 карточек по фотографиям: иероглифы, пиньинь, перевод, примеры и пояснения. Старые уроки сохранены.</p><div class="row">'+[16,17,18,19,20].map(n=>'<button class="chip" data-ml="'+n+'" aria-pressed="'+(studyLesson===n)+'">Урок '+n+'</button>').join('')+'</div><input id="studyplus-search" type="search" placeholder="Поиск по словам и примерам" value="'+esc(studySearch)+'"></div>'+
+ (available?'<div class="small">'+items.length+' карточек по уроку '+studyLesson+'</div>'+items.filter(x=>!studySearch||[x.h,x.p,x.r,x.exCN,x.exRU].some(v=>String(v||"").toLowerCase().includes(studySearch.toLowerCase()))).map(x=>
+ '<article class="card"><div class="row" style="align-items:center;justify-content:space-between"><strong class="zh" style="font-size:30px">'+esc(x.h)+'</strong><button class="chip" data-voice="'+esc(x.h)+'">Озвучить</button></div><div class="py" style="text-align:left">'+esc(x.p)+'</div><p><strong>'+esc(x.r)+'</strong></p><p class="zh" style="font-size:23px">'+esc(x.exCN)+'</p><p>'+esc(x.exRU)+'</p>'+(x.note?'<p class="small">'+esc(x.note)+'</p>':'')+'</article>').join(''):
+ '<div class="card"><p>Для урока '+studyLesson+' нужен доступ к учебнику 1–20.</p><button class="b main" id="studyplus-access">Доступ к курсу</button></div>')+
+ '<div class="card"><h2>План на 14 дней · 4 часа в день</h2>'+plan.map(v=>'<p><strong>День '+v[0]+' · '+v[1]+'</strong><br>'+v[2]+'</p>').join('')+'<button class="b main" id="studyplus-prep">Подготовка к экзамену →</button></div>';
+  r.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{studyLesson=+b.dataset.ml;studySearch="";render();scrollTo(0,0)});
+  r.querySelector("#studyplus-search").onchange=x=>{studySearch=x.target.value.trim();render()};
+  r.querySelectorAll("[data-voice]").forEach(b=>b.onclick=()=>speak(b.dataset.voice));
+  const access=r.querySelector("#studyplus-access");if(access)access.onclick=()=>{S.scope="L"+studyLesson;S.course="book";S.tab="access";render()};
+  r.querySelector("#studyplus-prep").onclick=()=>{S.tab="prep";render();scrollTo(0,0)};
+ };
+ const key="cc2-prep-december-14-19-v1";
+ let loaded=false,session=null,screen="home";
+ const questions=EXAM2_DATA?.questions||[],byId=new Map(questions.map(q=>[q.id,q]));
+ const sections=EXAM2_DATA?.sections||[];
+ function restore(){if(loaded)return;loaded=true;try{const a=JSON.parse(localStorage.getItem(key)||"null");if(!a||a.v!==1||!["practice","exam"].includes(a.mode)||!Array.isArray(a.ids)||a.ids.length>66||!a.ids.length||!a.ids.every(id=>byId.has(id)))return;session={...a,index:Math.min(Math.max(0,+a.index||0),a.ids.length-1),answers:a.answers||{},checked:a.checked||{},marks:a.marks||{}};screen=a.finished?"result":"question";}catch(e){session=null;}}
+ function save(){try{if(session)localStorage.setItem(key,JSON.stringify(session))}catch(e){}}
+ function norm(x){return String(x||"").trim().replace(/[\s，。！？；：、"'“”‘’（）()]/g,"").toLowerCase()}
+ function automatic(q){if(!session)return false;const a=session.answers[q.id];if(q.type==="select")return String(a||"")===q.answer;return norm(a)===norm(q.answer)}
+ function scores(){
+  let auto=0,manual=0,pending=0;for(const id of session.ids){const q=byId.get(id);
+   if(q.type==="text"||q.type==="select"){if(automatic(q))auto+=q.points;}
+   else if(typeof session.marks[id]==="number")manual+=session.marks[id];else pending++;
+  }return {auto,manual,pending,total:auto+manual,max:session.ids.reduce((v,id)=>v+byId.get(id).points,0)};
+ }
+ function start(mode,weakOnly=false){
+  const previous=session,wrong=weakOnly&&previous?.finished?previous.ids.filter(id=>{const q=byId.get(id);return ["text","select"].includes(q.type)?!automatic(q):!(typeof previous.marks[id]==="number"&&previous.marks[id]===q.points);}):[];
+  session={v:1,mode,ids:wrong.length?wrong:questions.map(q=>q.id),index:0,answers:{},checked:{},marks:{},finished:false,created:Date.now()};
+  screen="question";save();render();scrollTo(0,0);
+ }
+ function goto(i){session.index=Math.max(0,Math.min(session.ids.length-1,i));save();render();scrollTo(0,0)}
+ function questionView(r){
+  const q=byId.get(session.ids[session.index]),index=session.index,n=session.ids.length,section=sections.find(x=>x.id===q.section);
+  const review=session.mode==="practice"&&session.checked[q.id];
+  const answer=session.answers[q.id]||"";
+  r.innerHTML='<div class="card"><p class="small">Подготовка к экзамену · '+(session.mode==="exam"?"Пробный экзамен":"Тренировка")+'</p><h2>'+esc(section.title)+'</h2><p>Задание '+(index+1)+' / '+n+' · '+q.points+' '+(q.points===1?"балл":"балла")+'</p><progress max="'+n+'" value="'+(index+1)+'"></progress><p class="zh" style="font-size:23px">'+esc(q.prompt)+'</p>'+
+ (q.type==="select"?'<div>'+q.options.map(x=>'<button class="b '+(answer===x[0]?"ok":"")+'" data-choice="'+x[0]+'">'+esc(x)+'</button>').join('')+'</div>':
+ '<label class="small" for="prep-answer">Твой ответ</label><textarea id="prep-answer" rows="'+(q.type==="essay"?7:3)+'" placeholder="'+(q.type==="essay"?"Напиши не менее 5 предложений":"Напиши ответ на китайском")+'">'+esc(answer)+'</textarea>')+
+ (session.mode==="practice"?'<button class="b main" id="prep-check">Проверить и показать образец</button>':'<p class="small">Ответ скрыт до окончания пробного экзамена.</p>')+
+ (review?'<div class="card"><strong>Образец ответа</strong><p class="zh" style="font-size:22px">'+esc(q.answer)+'</p><p>'+esc(q.explain)+'</p>'+
+ (["manual","essay"].includes(q.type)?'<label class="small">Оцени по образцу: 0–'+q.points+' баллов <input id="prep-mark" type="number" min="0" max="'+q.points+'" step="0.5" value="'+(session.marks[q.id]??0)+'"></label>':'<p>'+ (automatic(q)?"Верно":"Проверь отличие и повтори")+'</p>')+'</div>':'')+
+ '<div class="row"><button class="b" id="prep-prev" '+(index===0?"disabled":"")+'>← Назад</button><button class="b main" id="prep-next">'+(index===n-1?"Завершить":"Дальше →")+'</button></div><button class="chip" id="prep-home">К началу</button></div>';
+  const inp=r.querySelector("#prep-answer");if(inp)inp.oninput=x=>{session.answers[q.id]=x.target.value;save()};
+  r.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{session.answers[q.id]=b.dataset.choice;save();render()});
+  const chk=r.querySelector("#prep-check");if(chk)chk.onclick=()=>{session.checked[q.id]=true;save();render()};
+  const mark=r.querySelector("#prep-mark");if(mark)mark.onchange=x=>{const value=Number(x.target.value);if(Number.isFinite(value))session.marks[q.id]=Math.max(0,Math.min(q.points,Math.round(value*2)/2));save()};
+  r.querySelector("#prep-prev").onclick=()=>goto(index-1);
+  r.querySelector("#prep-next").onclick=()=>{if(index===n-1){session.finished=true;screen="result";save();render();scrollTo(0,0);}else goto(index+1)};
+  r.querySelector("#prep-home").onclick=()=>{screen="home";render();scrollTo(0,0)};
+ }
+ function resultView(r){
+  const sc=scores();
+  r.innerHTML='<div class="card"><h2>Разбор экзамена</h2><p class="big">'+sc.total.toLocaleString("ru-RU")+' / '+sc.max.toLocaleString("ru-RU")+'</p><p>Автоматически: '+sc.auto+' · Самопроверка: '+sc.manual+'</p><p class="small">'+(sc.pending?'Осталось проверить вручную: '+sc.pending+' ответов. Текущий балл предварительный.':'Все ответы оценены.')+'</p><button class="b main" id="prep-wrong">Повторить ошибки</button><button class="b" id="prep-restart">Новый пробный экзамен</button></div>'+
+ sections.map(section=>{const sq=session.ids.map(id=>byId.get(id)).filter(q=>q.section===section.id);return sq.length?'<div class="card"><h2>'+esc(section.title)+'</h2>'+sq.map(q=>{const a=session.answers[q.id]||"—",man=["manual","essay"].includes(q.type),value=session.marks[q.id];return '<details><summary class="zh">'+esc(q.prompt)+'</summary><p>Твой ответ: <strong class="zh">'+esc(a)+'</strong></p><p>Образец: <strong class="zh">'+esc(q.answer)+'</strong></p><p>'+esc(q.explain)+'</p>'+(man?'<label>Баллы 0–'+q.points+': <input type="number" min="0" max="'+q.points+'" step="0.5" data-score="'+q.id+'" value="'+(value??"")+'" placeholder="?"></label>':'<strong>'+((automatic(q)?"Верно: ":"Ошибка: ")+(automatic(q)?q.points:0)+'/'+q.points)+'</strong>')+'</details><hr>';}).join('')+'</div>':''}).join('')+
+ '<div class="card"><button class="b" id="prep-result-home">Вернуться к разделу</button></div>';
+  r.querySelectorAll("[data-score]").forEach(el=>el.onchange=x=>{const q=byId.get(el.dataset.score),v=Number(x.target.value);if(x.target.value.trim()!==""&&Number.isFinite(v)){session.marks[q.id]=Math.max(0,Math.min(q.points,Math.round(v*2)/2));save();render()}});
+  r.querySelector("#prep-wrong").onclick=()=>start("practice",true);
+  r.querySelector("#prep-restart").onclick=()=>start("exam");
+  r.querySelector("#prep-result-home").onclick=()=>{screen="home";render()};
+ }
+ function homeView(r){
+  r.innerHTML='<div class="card"><h2>Подготовка к экзамену · уроки 14–19</h2><p>Семь разделов декабрьской работы: 66 заданий, 100 баллов, ориентир 120 минут.</p><p class="small">Задания переписаны с фотографий; образцы и пояснения подготовлены для обучения, а не являются официальным ключом.</p><button class="b main" id="prep-practice">Тренировка · ответы и объяснения</button><button class="b" id="prep-mock">Пробный экзамен · 100 баллов</button>'+(session?'<button class="b" id="prep-resume">'+(session.finished?"Открыть последний результат":"Продолжить текущий тест")+'</button>':'')+'<button class="b" id="prep-legacy">Старый экзамен · уроки 1–13</button></div>'+
+ '<div class="card"><h2>Ошибки, которые нужно исправить</h2>'+mistakes.map(x=>'<details><summary>'+esc(x[0])+'</summary><p class="zh" style="font-size:21px">'+esc(x[1])+'</p><p>'+esc(x[2])+'</p></details>').join('')+'</div>';
+  r.querySelector("#prep-practice").onclick=()=>start("practice");
+  r.querySelector("#prep-mock").onclick=()=>start("exam");
+  const resume=r.querySelector("#prep-resume");if(resume)resume.onclick=()=>{screen=session.finished?"result":"question";render()};
+  r.querySelector("#prep-legacy").onclick=()=>{S.tab="exams";render();scrollTo(0,0)};
+ }
+ V.prep=function(r){
+  if(!EXAM2_DATA||BOOT?.access.blocked||BOOT&&BOOT.access.book<19){
+    r.innerHTML='<div class="card"><h2>Экзамен 14–19</h2><p>Для подготовки нужен полный доступ к учебнику 1–20. Старый экзамен 1–13 не изменён.</p><button class="b main" id="prep-access">Запросить доступ</button></div>';
+    r.querySelector("#prep-access").onclick=()=>{S.scope="L20";S.course="book";S.tab="access";render()};return;
+  }
+  restore();
+  if(screen==="home"||!session)homeView(r);
+  else if(screen==="result"||session.finished)resultView(r);
+  else questionView(r);
+ };
+ const prev=V.lessons;V.lessons=function(r){prev(r);if(S.course!=="book")return;r.insertAdjacentHTML("afterbegin",'<div class="row"><button class="b main" id="lesson-studyplus">Слова и примеры 16–20</button><button class="b" id="lesson-prep">Экзамен 14–19</button></div>');r.querySelector("#lesson-studyplus").onclick=()=>{S.tab="studyplus";render();scrollTo(0,0)};r.querySelector("#lesson-prep").onclick=()=>{S.tab="prep";render();scrollTo(0,0)};};
+})();
 const TABS=[['lessons','Уроки'],['dict','Словарь'],['cards','Карточки'],['quiz','Тест'],['sent','Фразы'],['write','Пропись'],['fix','Ошибки'],['info','Инфо'],['access','Доступ'],['strokes','Черты'],['radicals','Ключи'],['exams','Экзамены'],['studyplus','Уроки 16–20 +'],['prep','Экзамен 14–19']];
 
 const MENU_ICONS=[
