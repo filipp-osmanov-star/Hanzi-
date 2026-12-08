@@ -1,0 +1,44 @@
+name: Hanzi — database and UI regression
+
+on:
+  push:
+    branches:
+      - main
+      - fix/full-qa-buttons-db-20261208
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-and-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Python syntax and database/API tests
+        run: |
+          python -m compileall -q server.py access_store.py bot.py tests
+          python -m unittest discover -s tests -v
+      - name: Install browser test runner
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM_PATH=$(node -p "require('playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
+      - name: Run existing and new browser suites
+        run: |
+          set -euo pipefail
+          python -m http.server 8000 --bind 127.0.0.1 >/tmp/hanzi-http.log 2>&1 &
+          sleep 2
+          node tests/learning-v2.cjs
+          node tests/exams.cjs
+          node tests/elements.cjs
+          node tests/element-locales.cjs
+          node tests/browser.cjs
