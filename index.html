@@ -161,6 +161,56 @@ button.b:focus-visible,.hx-lesson-tile:focus-visible,.hx-flashcard:focus-visible
 @media(max-width:440px){.hx-hero{padding:18px}.hx-intro-actions{grid-template-columns:1fr}.hx-lesson-heading h1{font-size:27px}}
 @media(prefers-reduced-motion:reduce){.hx-lesson-tile{transition:none}}
 
+
+/* Clean exam mode */
+.px-head{margin:8px 0 16px}
+.px-head h1{font-size:clamp(25px,6vw,34px);line-height:1.2;letter-spacing:-.04em;margin:8px 0}
+.px-head p{font-size:14px;color:var(--mute)}
+.px-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 18px}
+.px-stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 10px}
+.px-stat strong{display:block;font-size:24px;line-height:1.2}
+.px-stat span{display:block;font-size:12px;color:var(--mute);margin-top:5px}
+.px-section-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.px-section{font:inherit;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;min-height:110px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.px-section:focus-visible{outline:3px solid var(--seal);outline-offset:3px}
+.px-section:hover{border-color:var(--seal)}
+.px-section-number{font-size:12px;font-weight:750;color:var(--seal)}
+.px-section strong{font-size:15px;line-height:1.35}
+.px-section small{margin-top:auto;color:var(--mute);font-size:12px}
+.px-banner{background:var(--sealbg);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;margin:11px 0}
+.px-topline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.px-topline .hx-pill{flex-shrink:0}
+.px-prompt{font-size:clamp(20px,5vw,25px);line-height:1.9;letter-spacing:.015em;overflow-wrap:anywhere;white-space:pre-wrap;margin:20px 0}
+.px-question{padding:19px}
+.px-choice{display:block;text-align:left;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:13px;min-height:56px;padding:12px 14px;margin:8px 0;font:inherit;font-size:17px}
+.px-choice[aria-pressed=true]{background:var(--sealbg);border-color:var(--seal);font-weight:750}
+.px-textarea{width:100%;min-height:108px;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);font:20px/1.65 system-ui,-apple-system,sans-serif;resize:vertical}
+.px-textarea:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+.px-model{border-left:4px solid var(--seal);background:var(--bg);border-radius:12px;padding:14px;margin-top:12px}
+.px-model .zh{font-size:22px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.px-model p{margin:10px 0 0}
+.px-navigator{display:flex;gap:9px;margin:14px 0}
+.px-navigator>*{flex:1;min-width:0;text-align:center}
+.px-wordbank{background:var(--bg);padding:11px 14px;border-radius:12px;margin:14px 0}
+.px-wordbank .zh{line-height:2;font-size:18px}
+.px-time{font-variant-numeric:tabular-nums;font-weight:700;color:var(--seal)}
+.px-time.warning{color:#bb593f}
+.px-score{text-align:center;font-size:clamp(36px,12vw,60px);letter-spacing:-.06em;font-weight:800;line-height:1.2;margin:16px 0}
+.px-score small{font-size:20px;color:var(--mute);font-weight:500;letter-spacing:0}
+.px-review-row{border:1px solid var(--line);border-radius:13px;margin:9px 0;background:var(--card);overflow:hidden}
+.px-review-row summary{padding:15px 13px;font-size:15px}
+.px-review-body{padding:0 15px 14px;border-top:1px solid var(--line)}
+.px-review-body label{display:block;margin:10px 0;font-size:13px}
+.px-review-body select{margin:6px 0;width:100%;min-height:44px}
+.px-error{color:#c15f43}
+.px-success{color:var(--ok)}
+.px-section-score{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.px-section-score:last-child{border-bottom:0}
+.px-section-score strong{white-space:nowrap}
+.px-prompt-note{font-size:13px;color:var(--mute);border-bottom:1px dashed var(--line);padding-bottom:8px}
+.px-actions-sticky{padding-bottom:7px}
+@media(max-width:480px){.px-section-grid{grid-template-columns:1fr}.px-question{padding:15px}.px-stat strong{font-size:23px}.px-section{min-height:85px}.px-prompt{margin:14px 0}}
+
 </style></head><body>
 <header class=app-header><div><strong>汉语 · Китайский</strong><div class=small><span id=course-subtitle>Уроки 1–16 · учись в своём темпе</span></div></div><div class=header-actions><span id=progress class=tag></span><button type=button class=chip id=language-switch>English</button></div></header><div id=storage-warning role=status></div><div id=course-bar></div><div id=access-bar></div><main id="app"></main>
 <div id="menu-backdrop" aria-hidden="true"></div>
