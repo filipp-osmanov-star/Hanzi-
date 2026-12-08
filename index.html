@@ -3307,6 +3307,12 @@ const MENU_ICONS=[
 MENU_ICONS.push('M4 6h16 M12 4v16 M5 18l5-5 M16 14l4 5','M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z');
 MENU_ICONS.push('M6 3h12v18H6z M9 7h6 M9 11h6 M9 15l2 2 4-4');
 MENU_ICONS.push('M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h6','M3 5h18v14H3z M6 2h12v4H6z M8 10l3 3 5-5');
+const UX_NAV_ORDER=['lessons','studyplus','prep','exams','dict','cards','quiz','sent','write','fix','strokes','radicals','info','access'];
+const UX_NAV_ITEMS=TABS.map((tab,i)=>({tab,icon:MENU_ICONS[i]}));
+UX_NAV_ITEMS.sort((a,b)=>UX_NAV_ORDER.indexOf(a.tab[0])-UX_NAV_ORDER.indexOf(b.tab[0]));
+TABS.splice(0,TABS.length,...UX_NAV_ITEMS.map(x=>x.tab));
+MENU_ICONS.splice(0,MENU_ICONS.length,...UX_NAV_ITEMS.map(x=>x.icon));
+UI_EN['Главное']='Main';UI_EN['Практика и инструменты']='Practice and tools';
 let menuOpen=false;
 function setMenu(open,restoreFocus=false){
  menuOpen=open;$('#nav').classList.toggle('is-open',open);$('#menu-backdrop').classList.toggle('is-open',open);
@@ -3322,7 +3328,7 @@ function renderMenu(){$('#menu-heading').textContent='Разделы';$('#menu-t
   b.querySelector('.menu-check').textContent=active?'✓':'';
  });
 }
-$('#menu-items').innerHTML=TABS.map(([k,n],i)=>`<button type="button" data-tb="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MENU_ICONS[i]}"/></svg><span>${n}</span><span class="menu-check" aria-hidden="true"></span></button>`).join('');
+$('#menu-items').innerHTML=TABS.map(([k,n],i)=>`${i===0?'<div class="menu-heading">Главное</div>':i===4?'<div class="menu-heading">Практика и инструменты</div>':''}<button type="button" data-tb="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MENU_ICONS[i]}"/></svg><span>${n}</span><span class="menu-check" aria-hidden="true"></span></button>`).join('');
 $('#menu-toggle').onclick=()=>setMenu(!menuOpen);
 $('#menu-backdrop').onclick=()=>setMenu(false,true);
 $('#menu-items').querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{
