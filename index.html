@@ -3020,7 +3020,7 @@ const beforeExamLessons=V.lessons;V.lessons=r=>{beforeExamLessons(r);r.insertAdj
    return '<details class="hx-vocab"><summary><span class="zh hx-char" lang="zh">'+esc(x.h)+'</span><span class="hx-word-description"><strong>'+esc(x.p)+'</strong><small>'+esc(translate(x.r))+'</small></span><span class="hx-arrow">›</span></summary><div class="hx-vocab-body"><div class="hx-example"><div class="zh" lang="zh">'+esc(x.exCN)+'</div><p>'+esc(x.exRU)+'</p></div>'+(x.note?'<p class="hx-muted">'+esc(x.note)+'</p>':'')+'<p class="hx-muted" data-hx-status="'+idx+'">'+(state==="know"?t("Выучено","Known"):state==="dont"||state==="mix"?t("Нужно повторить","Needs review"):t("Не отмечено","Not rated"))+'</p><div class="hx-actions">'+speaker(idx)+btn("","", "").replace('id=""','data-hx-flash="'+idx+'"').replace('></button>','>'+t("Карточка","Flashcard")+'</button>')+'</div><div class="hx-actions"><button class="b" data-hx-mark="'+idx+'" data-rating="know">'+t("Знаю","Know")+'</button><button class="b" data-hx-mark="'+idx+'" data-rating="dont">'+t("Повторить","Review")+'</button></div></div></details>';
   }).join("");
   r.insertAdjacentHTML("beforeend",'<div class="hx-section-head"><div><h2>'+t("Слова урока","Vocabulary")+'</h2><p>'+t("Нажми на слово, чтобы открыть пример и пояснение.","Tap a word for its example and explanation.")+'</p></div></div><input class="hx-field" id="hx-search" type="search" placeholder="'+t("Поиск по словам или переводу","Search words or translation")+'" value="'+esc(search)+'"><div id="hx-word-list">'+(html||'<div class="card">'+t("Слова не найдены.","No matching words.")+'</div>')+'</div>');
-  r.querySelector("#hx-search").onchange=x=>{search=x.target.value.trim();render()};
+  r.querySelector("#hx-search").oninput=x=>{search=x.target.value.trim();const term=search.toLowerCase();r.querySelectorAll(".hx-vocab").forEach(d=>{d.hidden=Boolean(term)&&!d.textContent.toLowerCase().includes(term)});};
   r.querySelectorAll("[data-hx-flash]").forEach(b=>b.onclick=()=>{cardIndex=+b.dataset.hxFlash;weakOnly=false;flip=false;tab="cards";render();scrollTo(0,0)});
   r.querySelectorAll("[data-hx-mark]").forEach(b=>b.onclick=()=>{
    const i=+b.dataset.hxMark;
@@ -3057,7 +3057,7 @@ const beforeExamLessons=V.lessons;V.lessons=r=>{beforeExamLessons(r);r.insertAdj
  }
  function beginQuiz(items,subset=null){
   const base=(subset||items).slice().sort(()=>Math.random()-.5).slice(0,10);
-  quiz={items:base.map(x=>{const wrong=items.filter(y=>y.h!==x.h&&y.r!==x.r).map(y=>y.r).sort(()=>Math.random()-.5);return {h:x.h,p:x.p,r:x.r,exCN:x.exCN,exRU:x.exRU,options:[x.r,...wrong.slice(0,3)].sort(()=>Math.random()-.5)}}),index:0,correct:0,wrong:[],answer:null,finished:false};
+  quiz={items:base.map(x=>{const wrong=[...new Set(items.filter(y=>y.h!==x.h&&y.r!==x.r).map(y=>y.r))].sort(()=>Math.random()-.5);return {h:x.h,p:x.p,r:x.r,exCN:x.exCN,exRU:x.exRU,options:[x.r,...wrong.slice(0,3)].sort(()=>Math.random()-.5)}}),index:0,correct:0,wrong:[],answer:null,finished:false};
  }
  function renderQuiz(r,items){
   if(!quiz)beginQuiz(items);
