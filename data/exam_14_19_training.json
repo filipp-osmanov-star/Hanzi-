@@ -1,0 +1,671 @@
+{
+  "id": "december-14-19-photographs-v1",
+  "title": "Подготовка к декабрьскому экзамену · уроки 14–19",
+  "source": "По фотографиям пробной работы 华南理工大学《初级汉语 I》, диапазон 14–19; ответы и пояснения составлены для тренировки, не официальный ключ.",
+  "durationMinutes": 120,
+  "sections": [
+    {
+      "id": "hanzi",
+      "title": "一 · Пиньинь → иероглифы",
+      "points": 10,
+      "description": "Напиши иероглифы (10 × 1 балл)"
+    },
+    {
+      "id": "measure",
+      "title": "二 · Счётные слова",
+      "points": 10,
+      "description": "Вставь правильное счётное слово (10 × 1 балл)"
+    },
+    {
+      "id": "fill",
+      "title": "三 · Заполни пропуски",
+      "points": 30,
+      "description": "Слова и грамматика (20 × 1,5 балла)"
+    },
+    {
+      "id": "fix",
+      "title": "四 · Исправь предложения",
+      "points": 15,
+      "description": "Найди ошибку и перепиши (10 × 1,5 балла)"
+    },
+    {
+      "id": "order",
+      "title": "五 · Собери предложение",
+      "points": 10,
+      "description": "Собери слова в правильном порядке (5 × 2 балла)"
+    },
+    {
+      "id": "dialog",
+      "title": "六 · Закончи диалог",
+      "points": 10,
+      "description": "Допиши подходящую реплику (10 × 1 балл)"
+    },
+    {
+      "id": "essay",
+      "title": "七 · Мини-сочинение",
+      "points": 15,
+      "description": "Не менее 5 предложений по теме 买东西 (15 баллов)"
+    }
+  ],
+  "questions": [
+    {
+      "id": "hanzi-1",
+      "section": "hanzi",
+      "type": "text",
+      "prompt": "我们的宿舍比较＿＿。（ān jìng）",
+      "answer": "安静",
+      "explain": "安静 ānjìng — тихий, спокойный.",
+      "points": 1
+    },
+    {
+      "id": "hanzi-2",
+      "section": "hanzi",
+      "type": "text",
+      "prompt": "山田喜欢在＿＿看电视剧。（wǎng shàng）",
+      "answer": "网上",
+      "explain": "网上 wǎngshàng — в интернете; не путай с 上网 (выходить в интернет).",
+      "points": 1
+    },
+    {
+      "id": "hanzi-3",
+      "section": "hanzi",
+      "type": "text",
+      "prompt": "那是一家新的＿＿。（shū diàn）",
+      "answer": "书店",
+      "explain": "书店 shūdiàn — книжный магазин.",
+      "points": 1
+    },
+    {
+      "id": "hanzi-4",
+      "section": "hanzi",
+      "type": "text",
+      "prompt": "这个学期我们有体育课和＿＿课。（wén huà）",
+      "answer": "文化",
+      "explain": "文化 wénhuà — культура.",
+      "points": 1
+    },
+    {
+      "id": "hanzi-5",
+      "section": "hanzi",
+      "type": "text",
+      "prompt": "可以帮我＿＿一下儿＿＿吗？（jiāo / huā；запиши оба иероглифа подряд）",
+      "answer": "浇花",
+      "explain": "浇花 jiāo huā — поливать цветы. Здесь два пропуска.",
+      "points": 1
+    },
+    {
+      "id": "hanzi-6",
+      "section": "hanzi",
+      "type": "text",
+      "prompt": "玛丽昨天去上海＿＿了。（lǚ xíng）",
+      "answer": "旅行",
+      "explain": "旅行 lǚxíng — путешествовать; это не 音乐 (музыка).",
+      "points": 1
+    },
+    {
+      "id": "hanzi-7",
+      "section": "hanzi",
+      "type": "text",
+      "prompt": "我可以＿＿吗？（shì shi）",
+      "answer": "试试",
+      "explain": "试试 shìshi — попробовать; повтор глагола смягчает просьбу.",
+      "points": 1
+    },
+    {
+      "id": "hanzi-8",
+      "section": "hanzi",
+      "type": "text",
+      "prompt": "＿＿可以。（dāng rán）",
+      "answer": "当然",
+      "explain": "当然 dāngrán — конечно.",
+      "points": 1
+    },
+    {
+      "id": "hanzi-9",
+      "section": "hanzi",
+      "type": "text",
+      "prompt": "那个箱子＿＿小＿＿旧。（yòu ... yòu；запиши два 又 подряд）",
+      "answer": "又又",
+      "explain": "又…又… используется для двух одновременных свойств.",
+      "points": 1
+    },
+    {
+      "id": "hanzi-10",
+      "section": "hanzi",
+      "type": "text",
+      "prompt": "没＿＿。（wèn tí）",
+      "answer": "问题",
+      "explain": "没问题 méi wèntí — без проблем.",
+      "points": 1
+    },
+    {
+      "id": "measure-1",
+      "section": "measure",
+      "type": "text",
+      "prompt": "两＿＿教授",
+      "answer": "位",
+      "explain": "位 — вежливое счётное слово для людей.",
+      "points": 1
+    },
+    {
+      "id": "measure-2",
+      "section": "measure",
+      "type": "text",
+      "prompt": "三＿＿课",
+      "answer": "门",
+      "explain": "门 — счётное слово для учебных предметов.",
+      "points": 1
+    },
+    {
+      "id": "measure-3",
+      "section": "measure",
+      "type": "text",
+      "prompt": "九＿＿自行车",
+      "answer": "辆",
+      "explain": "辆 — счётное слово для транспортных средств.",
+      "points": 1
+    },
+    {
+      "id": "measure-4",
+      "section": "measure",
+      "type": "text",
+      "prompt": "五＿＿雨伞",
+      "answer": "把",
+      "explain": "把 — счётное слово для зонтов.",
+      "points": 1
+    },
+    {
+      "id": "measure-5",
+      "section": "measure",
+      "type": "text",
+      "prompt": "两＿＿咖啡",
+      "answer": "杯",
+      "explain": "杯 — чашка/стакан напитка.",
+      "points": 1
+    },
+    {
+      "id": "measure-6",
+      "section": "measure",
+      "type": "text",
+      "prompt": "四＿＿汉英词典",
+      "answer": "本",
+      "explain": "本 — счётное слово для книг и словарей.",
+      "points": 1
+    },
+    {
+      "id": "measure-7",
+      "section": "measure",
+      "type": "text",
+      "prompt": "八＿＿红笔",
+      "answer": "支",
+      "explain": "支 — счётное слово для ручек и карандашей.",
+      "points": 1
+    },
+    {
+      "id": "measure-8",
+      "section": "measure",
+      "type": "text",
+      "prompt": "一＿＿医院",
+      "answer": "家",
+      "explain": "家 — счётное слово для организаций и учреждений.",
+      "points": 1
+    },
+    {
+      "id": "measure-9",
+      "section": "measure",
+      "type": "text",
+      "prompt": "几＿＿羽绒服",
+      "answer": "件",
+      "explain": "件 — счётное слово для одежды.",
+      "points": 1
+    },
+    {
+      "id": "measure-10",
+      "section": "measure",
+      "type": "text",
+      "prompt": "十＿＿生词",
+      "answer": "个",
+      "explain": "个 — универсальное счётное слово.",
+      "points": 1
+    },
+    {
+      "id": "fill-1",
+      "section": "fill",
+      "type": "text",
+      "prompt": "下个星期六我们全班同学一起去＿＿，徐老师也跟我们一起去。",
+      "answer": "公园",
+      "explain": "公园 — парк.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-2",
+      "section": "fill",
+      "type": "text",
+      "prompt": "我的妈妈身体不好，丈夫给她开了一些＿＿。",
+      "answer": "中药",
+      "explain": "中药 — традиционные китайские лекарства.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-3",
+      "section": "fill",
+      "type": "text",
+      "prompt": "这张＿＿是我和家人们一起吃饭的时候拍的。",
+      "answer": "照片",
+      "explain": "照片 — фотография.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-4",
+      "section": "fill",
+      "type": "text",
+      "prompt": "田芳每天下课都坐＿＿回家。",
+      "answer": "出租车",
+      "explain": "出租车 — такси.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-5",
+      "section": "fill",
+      "type": "text",
+      "prompt": "我朋友的工作是＿＿。",
+      "answer": "律师",
+      "explain": "律师 — юрист; адвокат.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-6",
+      "section": "fill",
+      "type": "text",
+      "prompt": "我有时候用手机查资料或者收发＿＿，有时候用电脑。",
+      "answer": "邮件",
+      "explain": "邮件 — почта, электронные письма.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-7",
+      "section": "fill",
+      "type": "text",
+      "prompt": "我们每天都要做＿＿和复习课文。",
+      "answer": "练习",
+      "explain": "做练习 — делать упражнения; 复习课文 — повторять текст урока.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-8",
+      "section": "fill",
+      "type": "text",
+      "prompt": "每天晚上睡觉以前，我都要＿＿《汉英词典》。",
+      "answer": "查",
+      "explain": "查词典 — сверяться со словарём.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-9",
+      "section": "fill",
+      "type": "text",
+      "prompt": "哪位老师＿＿你们生词和语法？",
+      "answer": "教",
+      "explain": "教 jiāo — преподавать.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-10",
+      "section": "fill",
+      "type": "text",
+      "prompt": "山本＿＿房间里喝茶呢。",
+      "answer": "正在",
+      "explain": "正在…呢 — действие происходит сейчас.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-11",
+      "section": "fill",
+      "type": "text",
+      "prompt": "田小姐，你试试这件羽绒服＿＿？（怎么 / 怎么样）",
+      "answer": "怎么样",
+      "explain": "怎么样 спрашивает об оценке: как тебе одежда?",
+      "points": 1.5
+    },
+    {
+      "id": "fill-12",
+      "section": "fill",
+      "type": "text",
+      "prompt": "她觉得这条裙子＿＿肥，有没有瘦＿＿的？（有点儿 / 一点儿；запиши оба подряд）",
+      "answer": "有点儿一点儿",
+      "explain": "有点儿 + нежелательное свойство; прилагательное + 一点儿 — сделать немного более/менее.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-13",
+      "section": "fill",
+      "type": "text",
+      "prompt": "我每天下午六点回家都要＿＿新的课文和语法。（预习 / 复习）",
+      "answer": "预习",
+      "explain": "预习 — проходить наперёд; 复习 — повторять уже изученное.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-14",
+      "section": "fill",
+      "type": "text",
+      "prompt": "多山总是在家看电影＿＿电视剧，没有跟朋友们一起去玩儿。（或者 / 还是）",
+      "answer": "或者",
+      "explain": "В обычном повествовательном предложении «или» — 或者; в вопросе о выборе — 还是.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-15",
+      "section": "fill",
+      "type": "text",
+      "prompt": "今天星期天，坐车太挤，我们骑＿＿可以吗？（自行车 / 汽车）",
+      "answer": "自行车",
+      "explain": "骑自行车 — ехать на велосипеде; 开汽车 — водить машину.",
+      "points": 1.5
+    },
+    {
+      "id": "fill-16",
+      "section": "fill",
+      "type": "select",
+      "prompt": "我朋友一家人有时候喝茶，＿＿喝咖啡，但是我常常喝酸奶。",
+      "answer": "C",
+      "explain": "Здесь «иногда» — 有时候, вариант C.",
+      "points": 1.5,
+      "options": [
+        "A 总是",
+        "B 常不",
+        "C 有时候"
+      ]
+    },
+    {
+      "id": "fill-17",
+      "section": "fill",
+      "type": "select",
+      "prompt": "王老师晚上总是和他的儿子在超市＿＿。",
+      "answer": "B",
+      "explain": "买东西 — ходить за покупками.",
+      "points": 1.5,
+      "options": [
+        "A 玩儿",
+        "B 买东西",
+        "C 看书"
+      ]
+    },
+    {
+      "id": "fill-18",
+      "section": "fill",
+      "type": "select",
+      "prompt": "张东＿＿家里听课文录音，他在玩儿手机呢。",
+      "answer": "A",
+      "explain": "没在… — отрицание текущего действия.",
+      "points": 1.5,
+      "options": [
+        "A 没在",
+        "B 正在",
+        "C 正"
+      ]
+    },
+    {
+      "id": "fill-19",
+      "section": "fill",
+      "type": "select",
+      "prompt": "明天＿＿我一个忙，行吗？",
+      "answer": "B",
+      "explain": "帮我一个忙 — окажи мне услугу.",
+      "points": 1.5,
+      "options": [
+        "A 帮忙",
+        "B 帮",
+        "C 顺便"
+      ]
+    },
+    {
+      "id": "fill-20",
+      "section": "fill",
+      "type": "select",
+      "prompt": "有没有颜色＿＿一点儿的？我比较喜欢白色的箱子。",
+      "answer": "C",
+      "explain": "浅 — светлый оттенок; 深 — тёмный.",
+      "points": 1.5,
+      "options": [
+        "A 瘦",
+        "B 深",
+        "C 浅"
+      ]
+    },
+    {
+      "id": "fix-1",
+      "section": "fix",
+      "type": "manual",
+      "prompt": "这课课文一点儿难。",
+      "answer": "这课课文有点儿难。",
+      "explain": "有点儿 + прилагательное: слегка (обычно нежелательное свойство).",
+      "points": 1.5
+    },
+    {
+      "id": "fix-2",
+      "section": "fix",
+      "type": "manual",
+      "prompt": "桌子上有一些本英语书。",
+      "answer": "桌子上有一些英语书。",
+      "explain": "После 一些 не ставят 本; вариант: 桌子上有几本英语书。",
+      "points": 1.5
+    },
+    {
+      "id": "fix-3",
+      "section": "fix",
+      "type": "manual",
+      "prompt": "我们跟中国朋友聊天儿用汉语。",
+      "answer": "我们用汉语跟中国朋友聊天儿。",
+      "explain": "用 + язык помещается перед глагольной группой.",
+      "points": 1.5
+    },
+    {
+      "id": "fix-4",
+      "section": "fix",
+      "type": "manual",
+      "prompt": "都我爸爸妈妈是经理。",
+      "answer": "我爸爸妈妈都是经理。",
+      "explain": "都 ставится после подлежащего, перед 是.",
+      "points": 1.5
+    },
+    {
+      "id": "fix-5",
+      "section": "fix",
+      "type": "manual",
+      "prompt": "上周我去商店买买一件羽绒服。",
+      "answer": "上周我去商店买了一件羽绒服。",
+      "explain": "Не повторяй 买买 для завершённой покупки; можно 买了.",
+      "points": 1.5
+    },
+    {
+      "id": "fix-6",
+      "section": "fix",
+      "type": "manual",
+      "prompt": "你和朋友吃二十个饺子或者三十个？",
+      "answer": "你和朋友吃二十个饺子还是三十个？",
+      "explain": "В альтернативном вопросе используй 还是.",
+      "points": 1.5
+    },
+    {
+      "id": "fix-7",
+      "section": "fix",
+      "type": "manual",
+      "prompt": "这十多个苹果都是我。",
+      "answer": "这十多个苹果都是我的。",
+      "explain": "Принадлежность: 我的; после опущенного существительного 的 остаётся.",
+      "points": 1.5
+    },
+    {
+      "id": "fix-8",
+      "section": "fix",
+      "type": "manual",
+      "prompt": "我们的学校是很大。",
+      "answer": "我们的学校很大。",
+      "explain": "Перед прилагательным в обычной характеристике 是 не нужен.",
+      "points": 1.5
+    },
+    {
+      "id": "fix-9",
+      "section": "fix",
+      "type": "manual",
+      "prompt": "我们班有十八个留学生们。",
+      "answer": "我们班有十八个留学生。",
+      "explain": "При конкретном количестве 们 после существительного не употребляется.",
+      "points": 1.5
+    },
+    {
+      "id": "fix-10",
+      "section": "fix",
+      "type": "manual",
+      "prompt": "我是这个大学的学生，也我姐姐是。",
+      "answer": "我是这个大学的学生，我姐姐也是。",
+      "explain": "也 ставится после подлежащего перед 是; повторный ответ: 我姐姐也是.",
+      "points": 1.5
+    },
+    {
+      "id": "order-1",
+      "section": "order",
+      "type": "manual",
+      "prompt": "教 / 阅读 / 林老师 / 和 / 我们 / 听力",
+      "answer": "林老师教我们阅读和听力。",
+      "explain": "Порядок: подлежащее → 教 → кому → что.",
+      "points": 2
+    },
+    {
+      "id": "order-2",
+      "section": "order",
+      "type": "manual",
+      "prompt": "张东 / 和 / 我 / 骑车 / 学校 / 去",
+      "answer": "我和张东骑车去学校。",
+      "explain": "Порядок: кто + способ передвижения + 去 + место.",
+      "points": 2
+    },
+    {
+      "id": "order-3",
+      "section": "order",
+      "type": "manual",
+      "prompt": "我 / 上海 / 一个 / 朋友 / 去 / 看",
+      "answer": "我去上海看一个朋友。",
+      "explain": "去 + место + 看 + объект.",
+      "points": 2
+    },
+    {
+      "id": "order-4",
+      "section": "order",
+      "type": "manual",
+      "prompt": "这 / 正 / 不瘦 / 衣服 / ， / 件 / 合适 / 不肥",
+      "answer": "这件衣服不肥不瘦，正合适。",
+      "explain": "这件衣服 — эта вещь; 不肥不瘦 — не полнит и не облегает; 正合适 — как раз.",
+      "points": 2
+    },
+    {
+      "id": "order-5",
+      "section": "order",
+      "type": "manual",
+      "prompt": "买 / 《汉英词典》 / 他 / 想 / 正 / 商店 / 呢 / 去",
+      "answer": "他正想去商店买《汉英词典》呢。",
+      "explain": "正想 — как раз собирается; 去商店买 — идти в магазин купить.",
+      "points": 2
+    },
+    {
+      "id": "dialog-1",
+      "section": "dialog",
+      "type": "manual",
+      "prompt": "B: 这个公司有二十多个员工。 Напиши вопрос A.",
+      "answer": "这个公司有多少个员工？",
+      "explain": "多少个 — сколько сотрудников.",
+      "points": 1
+    },
+    {
+      "id": "dialog-2",
+      "section": "dialog",
+      "type": "manual",
+      "prompt": "A: 山田在做什么？ Напиши ответ B.",
+      "answer": "山田正在做练习。",
+      "explain": "Образец свободного ответа; возможны и другие осмысленные действия.",
+      "points": 1
+    },
+    {
+      "id": "dialog-3",
+      "section": "dialog",
+      "type": "manual",
+      "prompt": "B: 我晚上常在宿舍看书。 Напиши вопрос A.",
+      "answer": "你晚上常做什么？",
+      "explain": "问晚上 + 常 + 做什么 — что обычно делает вечером.",
+      "points": 1
+    },
+    {
+      "id": "dialog-4",
+      "section": "dialog",
+      "type": "manual",
+      "prompt": "A: 你什么时候回家？ Напиши ответ B.",
+      "answer": "我晚上回家。",
+      "explain": "回答 временным обстоятельством + 回家.",
+      "points": 1
+    },
+    {
+      "id": "dialog-5",
+      "section": "dialog",
+      "type": "manual",
+      "prompt": "A: 请问，这是田老师的办公室吗？ Напиши ответ B.",
+      "answer": "不是，这不是田老师的办公室。",
+      "explain": "Можно ответить «是的» при другой ситуации; в упражнении важна полная вежливая реплика.",
+      "points": 1
+    },
+    {
+      "id": "dialog-6",
+      "section": "dialog",
+      "type": "manual",
+      "prompt": "B: 我家有四口人。 Напиши вопрос A.",
+      "answer": "你家有几口人？",
+      "explain": "几口人 — сколько членов семьи.",
+      "points": 1
+    },
+    {
+      "id": "dialog-7",
+      "section": "dialog",
+      "type": "manual",
+      "prompt": "A: 你觉得这个电影怎么样？ Напиши ответ B.",
+      "answer": "我觉得这个电影很好看。",
+      "explain": "觉得 + фильм + 很好看 — считаю фильм интересным/красивым.",
+      "points": 1
+    },
+    {
+      "id": "dialog-8",
+      "section": "dialog",
+      "type": "manual",
+      "prompt": "A: 星期六和星期日你常去哪儿旅行？ Напиши ответ B.",
+      "answer": "我常去上海旅行。",
+      "explain": "Образец ответа о месте поездки.",
+      "points": 1
+    },
+    {
+      "id": "dialog-9",
+      "section": "dialog",
+      "type": "manual",
+      "prompt": "B: 我的裙子是蓝色的。 Напиши вопрос A.",
+      "answer": "你的裙子是什么颜色的？",
+      "explain": "什么颜色 — какой цвет.",
+      "points": 1
+    },
+    {
+      "id": "dialog-10",
+      "section": "dialog",
+      "type": "manual",
+      "prompt": "A: 你喜欢一个人去还是跟爸爸妈妈一起去？ Напиши ответ B.",
+      "answer": "我喜欢跟爸爸妈妈一起去。",
+      "explain": "Выбираем одну из предложенных альтернатив.",
+      "points": 1
+    },
+    {
+      "id": "essay-1",
+      "section": "essay",
+      "type": "essay",
+      "prompt": "Тема 买东西. Напиши не менее 5 предложений, используя 打折, 贵, 便宜, 一点儿, 怎么样.",
+      "answer": "昨天我去商店买衣服。那件羽绒服很贵。我问售货员：“可以便宜一点儿吗？”她说：“今天打折。”我试了试，觉得很好看。最后我买了这件衣服。",
+      "explain": "Оцени самостоятельно: минимум 5 понятных предложений, все 5 ключевых слов использованы по смыслу, верный порядок слов. Образец — авторский, не официальный ключ.",
+      "points": 15
+    }
+  ]
+}

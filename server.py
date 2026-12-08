@@ -85,7 +85,7 @@ class CourseRepository:
     def __init__(self, path):
         self.html = Path(path).read_text(encoding='utf-8')
         datasets = {}
-        for name, attr in [('DATA','data'),('CURRICULUM','curriculum'),('LOCALE_DATA','locale'),('EXAM_DATA','exam')]:
+        for name, attr in [('DATA','data'),('CURRICULUM','curriculum'),('LOCALE_DATA','locale'),('EXAM_DATA','exam'),('EXAM2_DATA','exam2')]:
             pattern = re.compile(r'const ' + name + r'=BOOT\?BOOT\.' + attr + r':(.*);\n')
             match = pattern.search(self.html)
             if not match:
@@ -95,6 +95,7 @@ class CourseRepository:
             assert count == 1
         self.data, self.curriculum, self.locale = datasets['data'], datasets['curriculum'], datasets['locale']
         self.exam = datasets['exam']
+        self.exam2 = datasets['exam2']
 
     def shell(self, nonce):
         html = self.html.replace('<head>', '<head><meta name="referrer" content="no-referrer">', 1)
@@ -107,14 +108,14 @@ class CourseRepository:
         def book_source(s):
             if re.fullmatch(r'L\d+', s):
                 return 1 <= int(s[1:]) <= book
-            return book == 16 and s in {'names', 'extra'}
+            return book >= 16 and s in {'names', 'extra'}
         data = copy.deepcopy(self.data)
         data['groups'] = [dict(h=g['h'], m=[copy.deepcopy(m) for m in g['m'] if book_source(m['s'])]) for g in self.data['groups'] if any(book_source(m['s']) for m in g['m'])]
         curriculum = copy.deepcopy(self.curriculum)
         curriculum['book'] = [e for e in curriculum['book'] if book_source(e['s'])]
         curriculum['hsk'] = [e for e in curriculum['hsk'] if int(e['s'][1:]) <= hsk]
         words = {g['h'] for g in data['groups']} | {e['h'] for e in curriculum['book']}
-        data['examples'] = data['examples'] if book == 16 else [e for e in data['examples'] if all(t in words for t in e['t'])]
+        data['examples'] = data['examples'] if book >= 16 else [e for e in data['examples'] if all(t in words for t in e['t'])]
         # Short trial phrases only use vocabulary actually included in the trial.
         trials = [
             dict(h='你好吗？',p='Nǐ hǎo ma?',r='Как ты?',t=['你','好','吗'],x='吗 в конце предложения обозначает общий вопрос.'),
@@ -139,7 +140,10 @@ class CourseRepository:
         # This paper spans lessons 1–13. Never send any questions, answers or
         # embedded pictures to a trial, partial textbook or blocked account.
         exam = copy.deepcopy(self.exam) if book >= 13 and not caps.get('blocked') else None
-        return dict(data=data, curriculum=curriculum, locale=locale, exam=exam)
+        # The photographed December exam requires the additional lesson package.
+        # Never return question data to anonymous, partial, or blocked users.
+        exam2 = copy.deepcopy(self.exam2) if book >= 19 and not caps.get('blocked') else None
+        return dict(data=data, curriculum=curriculum, locale=locale, exam=exam, exam2=exam2)
 
 
 class Application:
